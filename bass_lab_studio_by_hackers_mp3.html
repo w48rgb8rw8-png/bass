@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BASS LAB STUDIO // MP3 Edition</title>
+<style>
+  :root {
+    --bg: #08090e;
+    --card: #12141c;
+    --card-border: rgba(255, 255, 255, 0.08);
+    --accent: #00f0ff;
+    --accent2: #ff006a;
+    --text: #f0f4f8;
+    --muted: #8a94a6;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 14px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .container {
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: 28px;
+  }
+  .header {
+    text-align: center;
+    padding: 4px 0;
+  }
+  .header h1 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .header p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 15px;
+    border: 1px solid var(--card-border);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  .file-zone {
+    position: relative;
+    width: 100%;
+  }
+  .file-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.14), rgba(255, 0, 106, 0.12));
+    border: 1.5px dashed var(--accent);
+    border-radius: 12px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .file-btn-tag {
+    background: linear-gradient(135deg, rgba(255, 0, 106, 0.16), rgba(142, 45, 226, 0.14));
+    border-color: var(--accent2);
+  }
+  .file-input-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    font-size: 16px;
+  }
+  .track-name {
+    margin-top: 8px;
+    font-size: 12.5px;
+    color: var(--accent);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 600;
+  }
+  .tag-name {
+    color: #ff66a3;
+  }
+  canvas {
+    width: 100%;
+    height: 80px;
+    background: #07080b;
+    border-radius: 10px;
+    display: block;
+    margin-top: 10px;
+    border: 1px solid rgba(255,255,255,0.04);
+  }
+  .section-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+    margin: 0 0 10px;
+    font-weight: 700;
+  }
+  .presets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .preset-btn {
+    background: #1b1e29;
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--text);
+    padding: 11px 8px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .preset-btn.active {
+    background: linear-gradient(135deg, rgba(0,240,255,0.25), rgba(255,0,106,0.25));
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(0,240,255,0.22);
+  }
+  .band-badge {
+    background: rgba(0, 240, 255, 0.1);
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+  .band-badge strong {
+    color: var(--accent);
+    font-size: 15px;
+  }
+  .slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 12px;
+  }
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  .slider-label span:last-child {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 6px;
+    background: #252936;
+    border-radius: 4px;
+  }
+  .controls {
+    display: flex;
+    gap: 10px;
+  }
+  .btn {
+    flex: 1;
+    padding: 13px;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+  }
+  .btn-play {
+    background: linear-gradient(135deg, #00c6ff, #0072ff);
+  }
+  .btn-tag {
+    background: linear-gradient(135deg, #8e2de2, #ff006a);
+  }
+  .btn-render {
+    width: 100%;
+    background: linear-gradient(135deg, #ff006a, #ff5e00);
+    margin-top: 12px;
+    font-size: 15px;
+    padding: 15px;
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .progress-wrap {
+    margin-top: 12px;
+  }
+  .time-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .status {
+    text-align: center;
+    font-size: 12px;
+    color: var(--accent);
+    margin-top: 8px;
+    min-height: 16px;
+    line-height: 1.4;
+  }
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    margin-top: 9px;
+    color: var(--text);
+  }
+  .checkbox-row input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--accent2);
+  }
+  .quality-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .q-btn {
+    background: #1b1e29;
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--text);
+    padding: 9px 4px;
+    border-radius: 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+  .q-btn.active {
+    background: rgba(255, 0, 106, 0.22);
+    border-color: var(--accent2);
+    color: #fff;
+  }
+  .hint-text {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.35;
+  }
+  .progress-bar-outer {
+    width: 100%;
+    height: 8px;
+    background: #1e2230;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-top: 10px;
+    display: none;
+  }
+  .progress-bar-inner {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.1s linear;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>BASS LAB STUDIO // БАЙ ХАКЕРС</h1>
+    <p>Прямой экспорт в MP3 (3–7 МБ) + Войс-тег поверх баса</p>
+  </div>
+
+  <!-- Блок 1: Основной трек -->
+  <div class="card">
+    <div class="section-title">1. Основной трек (на обработку баса)</div>
+    <div class="file-zone">
+      <button type="button" class="file-btn" id="pickTrackBtn">📂 Загрузить трек (MP3 / WAV / M4A)</button>
+      <input type="file" id="trackInput" class="file-input-overlay">
+    </div>
+    <div class="track-name" id="trackName">Трек не загружен</div>
+    <canvas id="visualizer"></canvas>
+
+    <div class="progress-wrap">
+      <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" disabled>
+      <div class="time-row">
+        <span id="curTime">0:00</span>
+        <span id="durTime">0:00</span>
+      </div>
+    </div>
+
+    <div class="controls" style="margin-top: 12px;">
+      <button type="button" class="btn btn-play" id="playBtn" disabled>▶ Слушать с тегом</button>
+      <button type="button" class="btn btn-tag" id="testTagBtn">🎙 Тест войс-тега</button>
+    </div>
+  </div>
+
+  <!-- Блок 2: Загрузка своего войс-тега -->
+  <div class="card">
+    <div class="section-title">2. Войс-тег «Обработка трека бай хакерс»</div>
+    <div class="file-zone">
+      <button type="button" class="file-btn file-btn-tag" id="pickTagBtn">🎤 Загрузить свой файл войс-тега (M4A / MP3 / WAV)</button>
+      <input type="file" id="tagInput" class="file-input-overlay">
+    </div>
+    <div class="track-name tag-name" id="tagName">Активен встроенный тег (загрузи свой файл для живого голоса)</div>
+
+    <div class="slider-row">
+      <div class="slider-label">
+        <span>Громкость войс-тега (можно сделать тише)</span>
+        <span id="tagVolVal">75%</span>
+      </div>
+      <input type="range" id="tagVolSlider" min="5" max="150" value="75" step="5">
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-label">
+        <span>Секунда старта тега (после начала трека)</span>
+        <span id="tagOffsetVal">4.0 сек</span>
+      </div>
+      <input type="range" id="tagOffsetSlider" min="1" max="30" value="4" step="0.5">
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-label">
+        <span>Приглушение баса под голос (Sidechain)</span>
+        <span id="duckVal">40%</span>
+      </div>
+      <input type="range" id="duckSlider" min="0" max="85" value="40" step="5">
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-label">
+        <span>Эхо / Студийный объём на войс-теге</span>
+        <span id="tagEchoVal">25%</span>
+      </div>
+      <input type="range" id="tagEchoSlider" min="0" max="70" value="25" step="5">
+    </div>
+
+    <label class="checkbox-row">
+      <input type="checkbox" id="tagStart" checked>
+      <span>Наложить поверх трека после старта (на выбранной секунде)</span>
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" id="tagMid">
+      <span>Повторить поверх трека в середине (на 45-й сек)</span>
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" id="tagEnd" checked>
+      <span>Наложить поверх трека перед концом</span>
+    </label>
+  </div>
+
+  <!-- Блок 3: Настройка частот баса и экспорт MP3 -->
+  <div class="card">
+    <div class="section-title">3. Настройка частот баса (короб / пик)</div>
+    <div class="presets" id="presets">
+      <button type="button" class="preset-btn active" data-mode="33-37">33–37 Гц (Низкий)</button>
+      <button type="button" class="preset-btn" data-mode="41-46">41–46 Гц (Боевой)</button>
+      <button type="button" class="preset-btn" data-mode="28-55">28–55 Гц (Широкий)</button>
+      <button type="button" class="preset-btn" data-mode="bypass">Оригинал (Bypass)</button>
+    </div>
+
+    <div class="band-badge" style="margin-top: 12px;">
+      <span>Рабочая полоса баса:</span>
+      <strong id="bandRangeText">33 Гц — 37 Гц</strong>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-label">
+        <span>Нижняя граница (Subsonic срез)</span>
+        <span id="lowCutVal">33 Гц</span>
+      </div>
+      <input type="range" id="lowCutSlider" min="15" max="80" value="33" step="1">
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-label">
+        <span>Верхняя граница (Low-Pass срез)</span>
+        <span id="highCutVal">37 Гц</span>
+      </div>
+      <input type="range" id="highCutSlider" min="25" max="160" value="37" step="1">
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-label">
+        <span>Крутизна среза (вырез вокала/верхов)</span>
+        <span id="slopeVal">36 дБ/окт (Жёсткий)</span>
+      </div>
+      <input type="range" id="slopeSlider" min="1" max="4" value="3" step="1">
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-label">
+        <span>Bass Boost (усиление полосы)</span>
+        <span id="boostVal">+14 дБ</span>
+      </div>
+      <input type="range" id="boostSlider" min="0" max="24" value="14" step="1">
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-label">
+        <span>Баланс Бас / Оригинал</span>
+        <span id="mixVal">100% Только бас</span>
+      </div>
+      <input type="range" id="mixSlider" min="50" max="100" value="100" step="5">
+    </div>
+
+    <div class="section-title" style="margin-top: 16px;">Битрейт MP3 (Stereo)</div>
+    <div class="quality-grid" id="qualityGrid">
+      <button type="button" class="q-btn" data-kbps="128">128 kbps<br><span style="color:#8a94a6;font-weight:400;">~2.5–3.5 МБ</span></button>
+      <button type="button" class="q-btn active" data-kbps="192">192 kbps<br><span style="color:#8a94a6;font-weight:400;">~4–5 МБ</span></button>
+      <button type="button" class="q-btn" data-kbps="320">320 kbps<br><span style="color:#8a94a6;font-weight:400;">~7–9 МБ</span></button>
+    </div>
+    <div class="hint-text" id="sizeEstimateText">192 kbps Stereo — оптимальный баланс: глубокий плотный бас без обрезки, размер файла ~4–5 МБ.</div>
+
+    <button type="button" class="btn btn-render" id="renderBtn" disabled>💾 Свести и скачать MP3</button>
+    <div class="progress-bar-outer" id="encodeBarOuter">
+      <div class="progress-bar-inner" id="encodeBarInner"></div>
+    </div>
+    <div class="status" id="statusText"></div>
+  </div>
+</div>
+
+<!-- Подключаем проверенный кодер lamejs для прямого сохранения в MP3 в браузере -->
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+<script>
+(() => {
+  const trackInput = document.getElementById('trackInput');
+  const pickTrackBtn = document.getElementById('pickTrackBtn');
+  const trackNameEl = document.getElementById('trackName');
+
+  const tagInput = document.getElementById('tagInput');
+  const pickTagBtn = document.getElementById('pickTagBtn');
+  const tagNameEl = document.getElementById('tagName');
+
+  const playBtn = document.getElementById('playBtn');
+  const testTagBtn = document.getElementById('testTagBtn');
+  const renderBtn = document.getElementById('renderBtn');
+  const statusText = document.getElementById('statusText');
+  const seekBar = document.getElementById('seekBar');
+  const curTimeEl = document.getElementById('curTime');
+  const durTimeEl = document.getElementById('durTime');
+
+  const encodeBarOuter = document.getElementById('encodeBarOuter');
+  const encodeBarInner = document.getElementById('encodeBarInner');
+
+  const lowCutSlider = document.getElementById('lowCutSlider');
+  const highCutSlider = document.getElementById('highCutSlider');
+  const slopeSlider = document.getElementById('slopeSlider');
+  const boostSlider = document.getElementById('boostSlider');
+  const mixSlider = document.getElementById('mixSlider');
+  const tagOffsetSlider = document.getElementById('tagOffsetSlider');
+  const duckSlider = document.getElementById('duckSlider');
+  const tagEchoSlider = document.getElementById('tagEchoSlider');
+  const tagVolSlider = document.getElementById('tagVolSlider');
+
+  const bandRangeText = document.getElementById('bandRangeText');
+  const lowCutVal = document.getElementById('lowCutVal');
+  const highCutVal = document.getElementById('highCutVal');
+  const slopeVal = document.getElementById('slopeVal');
+  const boostVal = document.getElementById('boostVal');
+  const mixVal = document.getElementById('mixVal');
+  const tagOffsetVal = document.getElementById('tagOffsetVal');
+  const duckVal = document.getElementById('duckVal');
+  const tagEchoVal = document.getElementById('tagEchoVal');
+  const tagVolVal = document.getElementById('tagVolVal');
+  const sizeEstimateText = document.getElementById('sizeEstimateText');
+
+  const tagStartCb = document.getElementById('tagStart');
+  const tagMidCb = document.getElementById('tagMid');
+  const tagEndCb = document.getElementById('tagEnd');
+
+  const canvas = document.getElementById('visualizer');
+  const ctx2d = canvas.getContext('2d');
+
+  let audioCtx = null;
+  let audioBuffer = null;
+  let customTagBuffer = null;
+  let fallbackTagBuffer = null;
+
+  let sourceNode = null;
+  let scheduledTagNodes = [];
+  let liveTagGainNodes = [];
+  let analyser = null;
+  let filterChain = null;
+
+  let isPlaying = false;
+  let startTime = 0;
+  let pauseOffset = 0;
+  let rawFileName = "track";
+  let currentMode = "33-37";
+  let mp3Bitrate = 192;
+
+  const PRESETS = {
+    "33-37": { low: 33, high: 37, slope: 3, boost: 14, mix: 100 },
+    "41-46": { low: 41, high: 46, slope: 3, boost: 14, mix: 100 },
+    "28-55": { low: 28, high: 55, slope: 2, boost: 12, mix: 100 },
+    "bypass": { low: 15, high: 160, slope: 1, boost: 0, mix: 50 }
+  };
+
+  function ensureAudioCtx() {
+    if (!audioCtx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  pickTrackBtn.addEventListener('click', () => trackInput.click());
+  pickTagBtn.addEventListener('click', () => tagInput.click());
+
+  function readFileAsArrayBuffer(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error("Ошибка чтения файла"));
+      reader.readAsArrayBuffer(file);
+    });
+  }
+
+  function updateSizeEstimate() {
+    if (!audioBuffer) return;
+    const dur = audioBuffer.duration;
+    const mb = ((dur * mp3Bitrate * 1000) / (8 * 1024 * 1024)).toFixed(1);
+    sizeEstimateText.textContent = `Ожидаемый размер MP3 (${mp3Bitrate} kbps Stereo): ~${mb} МБ.`;
+  }
+
+  document.getElementById('qualityGrid').addEventListener('click', (e) => {
+    const btn = e.target.closest('.q-btn');
+    if (!btn) return;
+    document.querySelectorAll('.q-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    mp3Bitrate = Number(btn.dataset.kbps);
+    updateSizeEstimate();
+  });
+
+  async function buildFallbackTagBuffer(sampleRate) {
+    const duration = 2.6;
+    const offCtx = new OfflineAudioContext(2, Math.ceil(sampleRate * duration), sampleRate);
+
+    const syllables = [
+      { t: 0.05, d: 0.14, f0: 215, f1: 520, f2: 1100, sib: 0.02 },
+      { t: 0.21, d: 0.14, f0: 220, f1: 780, f2: 1350, sib: 0.02 },
+      { t: 0.37, d: 0.15, f0: 210, f1: 540, f2: 1050, sib: 0.02 },
+      { t: 0.54, d: 0.14, f0: 205, f1: 760, f2: 1320, sib: 0.08 },
+      { t: 0.76, d: 0.16, f0: 222, f1: 620, f2: 1850, sib: 0.05 },
+      { t: 0.94, d: 0.15, f0: 210, f1: 780, f2: 1350, sib: 0.08 },
+      { t: 1.18, d: 0.26, f0: 228, f1: 840, f2: 1480, sib: 0.05 },
+      { t: 1.52, d: 0.24, f0: 235, f1: 860, f2: 1400, sib: 0.22 },
+      { t: 1.78, d: 0.65, f0: 205, f1: 580, f2: 1950, sib: 0.45 }
+    ];
+
+    const noiseLen = offCtx.length;
+    const noiseBuf = offCtx.createBuffer(1, noiseLen, sampleRate);
+    const nData = noiseBuf.getChannelData(0);
+    for (let i = 0; i < noiseLen; i++) nData[i] = Math.random() * 2 - 1;
+
+    const masterGain = offCtx.createGain();
+    masterGain.gain.value = 0.85;
+    masterGain.connect(offCtx.destination);
+
+    syllables.forEach(s => {
+      const osc = offCtx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(s.f0, s.t);
+      osc.frequency.exponentialRampToValueAtTime(s.f0 * 0.9, s.t + s.d);
+
+      const f1 = offCtx.createBiquadFilter();
+      f1.type = 'bandpass';
+      f1.frequency.value = s.f1;
+      f1.Q.value = 4.5;
+
+      const f2 = offCtx.createBiquadFilter();
+      f2.type = 'bandpass';
+      f2.frequency.value = s.f2;
+      f2.Q.value = 5.5;
+
+      const env = offCtx.createGain();
+      env.gain.setValueAtTime(0.001, s.t);
+      env.gain.linearRampToValueAtTime(0.55, s.t + 0.03);
+      env.gain.exponentialRampToValueAtTime(0.001, s.t + s.d);
+
+      osc.connect(f1); osc.connect(f2);
+      f1.connect(env); f2.connect(env);
+      env.connect(masterGain);
+      osc.start(s.t); osc.stop(s.t + s.d + 0.02);
+
+      if (s.sib > 0.03) {
+        const sSrc = offCtx.createBufferSource();
+        sSrc.buffer = noiseBuf;
+        const hp = offCtx.createBiquadFilter();
+        hp.type = 'bandpass';
+        hp.frequency.value = 5200;
+        const sEnv = offCtx.createGain();
+        sEnv.gain.setValueAtTime(0.001, s.t);
+        sEnv.gain.linearRampToValueAtTime(s.sib * 0.35, s.t + 0.03);
+        sEnv.gain.exponentialRampToValueAtTime(0.001, s.t + s.d);
+        sSrc.connect(hp); hp.connect(sEnv); sEnv.connect(masterGain);
+        sSrc.start(s.t); sSrc.stop(s.t + s.d + 0.02);
+      }
+    });
+
+    return await offCtx.startRendering();
+  }
+
+  function scheduleVoiceTag(context, tagBuf, startAtContextTime, destinationNode, trackGainNode = null, trackGainRefs = null) {
+    const src = context.createBufferSource();
+    src.buffer = tagBuf;
+
+    const volGain = context.createGain();
+    volGain.gain.value = Number(tagVolSlider.value) / 100;
+    if (trackGainRefs) trackGainRefs.push(volGain);
+
+    const hp = context.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 110;
+
+    const presence = context.createBiquadFilter();
+    presence.type = 'peaking';
+    presence.frequency.value = 3200;
+    presence.Q.value = 1.2;
+    presence.gain.value = 4.0;
+
+    const comp = context.createDynamicsCompressor();
+    comp.threshold.value = -12;
+    comp.ratio.value = 4;
+    comp.attack.value = 0.005;
+    comp.release.value = 0.15;
+
+    const echoAmt = Number(tagEchoSlider.value) / 100;
+    const delayL = context.createDelay();
+    const delayR = context.createDelay();
+    delayL.delayTime.value = 0.18;
+    delayR.delayTime.value = 0.25;
+
+    const fbL = context.createGain();
+    const fbR = context.createGain();
+    fbL.gain.value = 0.32;
+    fbR.gain.value = 0.32;
+
+    const merger = context.createChannelMerger(2);
+    const wetGain = context.createGain();
+    wetGain.gain.value = echoAmt * 0.65;
+
+    src.connect(hp);
+    hp.connect(presence);
+    presence.connect(comp);
+    comp.connect(volGain);
+    volGain.connect(destinationNode);
+
+    if (echoAmt > 0) {
+      volGain.connect(delayL);
+      volGain.connect(delayR);
+      delayL.connect(fbL); fbL.connect(delayL);
+      delayR.connect(fbR); fbR.connect(delayR);
+      delayL.connect(merger, 0, 0);
+      delayR.connect(merger, 0, 1);
+      merger.connect(wetGain);
+      wetGain.connect(destinationNode);
+    }
+
+    const duckPct = Number(duckSlider.value) / 100;
+    if (trackGainNode && duckPct > 0) {
+      const duckedLevel = Math.max(0.15, 1 - duckPct);
+      const tStart = Math.max(0, startAtContextTime - 0.08);
+      const tEnd = startAtContextTime + tagBuf.duration;
+      trackGainNode.gain.setValueAtTime(1.0, tStart);
+      trackGainNode.gain.linearRampToValueAtTime(duckedLevel, startAtContextTime + 0.05);
+      trackGainNode.gain.setValueAtTime(duckedLevel, tEnd);
+      trackGainNode.gain.linearRampToValueAtTime(1.0, tEnd + 0.25);
+    }
+
+    src.start(startAtContextTime);
+    return src;
+  }
+
+  function getActiveTagPositions(trackDuration, tagDuration) {
+    const positions = [];
+    const startSec = Number(tagOffsetSlider.value);
+
+    if (tagStartCb.checked && trackDuration > startSec + 1) {
+      positions.push(startSec);
+    }
+    if (tagMidCb.checked && trackDuration > 55) {
+      positions.push(45);
+    }
+    if (tagEndCb.checked && trackDuration > startSec + tagDuration + 8) {
+      const endPos = Math.max(startSec + tagDuration + 2, trackDuration - Math.max(5, tagDuration + 1.5));
+      positions.push(endPos);
+    }
+    return positions;
+  }
+
+  tagInput.addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    tagNameEl.textContent = `⏳ Загрузка тега: ${file.name}...`;
+    ensureAudioCtx();
+    try {
+      const arrayBuf = await readFileAsArrayBuffer(file);
+      customTagBuffer = await new Promise((resolve, reject) => {
+        audioCtx.decodeAudioData(arrayBuf, resolve, reject);
+      });
+      tagNameEl.textContent = `🎤 Свой войс-тег: ${file.name} (${customTagBuffer.duration.toFixed(1)} сек)`;
+      statusText.textContent = "✅ Войс-тег загружен! Настрой громкость ползунком (5%–150%).";
+    } catch (err) {
+      tagNameEl.textContent = "❌ Ошибка загрузки войс-тега";
+      statusText.textContent = `Ошибка: ${err.message}`;
+    }
+  });
+
+  trackInput.addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    stopAudio();
+    rawFileName = file.name.replace(/\.[^/.]+$/, "");
+    trackNameEl.textContent = `⏳ Загрузка трека: ${file.name}...`;
+    statusText.textContent = "Декодируем трек...";
+
+    ensureAudioCtx();
+    try {
+      const arrayBuf = await readFileAsArrayBuffer(file);
+      audioBuffer = await new Promise((resolve, reject) => {
+        audioCtx.decodeAudioData(arrayBuf, resolve, reject);
+      });
+
+      pauseOffset = 0;
+      seekBar.max = audioBuffer.duration;
+      seekBar.value = 0;
+      seekBar.disabled = false;
+      playBtn.disabled = false;
+      renderBtn.disabled = false;
+
+      trackNameEl.textContent = `🎵 ${file.name}`;
+      durTimeEl.textContent = formatTime(audioBuffer.duration);
+      curTimeEl.textContent = "0:00";
+      updateSizeEstimate();
+      statusText.textContent = `✅ Трек готов (${Math.round(audioBuffer.duration)} сек).`;
+    } catch (err) {
+      trackNameEl.textContent = "❌ Ошибка загрузки трека";
+      statusText.textContent = `Ошибка: ${err.message}`;
+    }
+  });
+
+  testTagBtn.addEventListener('click', async () => {
+    ensureAudioCtx();
+    let activeTag = customTagBuffer;
+    if (!activeTag) {
+      if (!fallbackTagBuffer) {
+        fallbackTagBuffer = await buildFallbackTagBuffer(audioCtx.sampleRate);
+      }
+      activeTag = fallbackTagBuffer;
+    }
+    scheduleVoiceTag(audioCtx, activeTag, audioCtx.currentTime, audioCtx.destination, null, liveTagGainNodes);
+    statusText.textContent = `🎙 Тест войс-тега на громкости ${tagVolSlider.value}%`;
+  });
+
+  function createFilterChain(context) {
+    const inputNode = context.createGain();
+    const wetGain = context.createGain();
+    const dryGain = context.createGain();
+    const outputMixer = context.createGain();
+
+    const hpfStages = [];
+    const lpfStages = [];
+
+    for (let i = 0; i < 4; i++) {
+      const hpf = context.createBiquadFilter();
+      hpf.type = 'highpass';
+      hpf.Q.value = 0.707;
+      hpfStages.push(hpf);
+
+      const lpf = context.createBiquadFilter();
+      lpf.type = 'lowpass';
+      lpf.Q.value = 0.707;
+      lpfStages.push(lpf);
+    }
+
+    const peak = context.createBiquadFilter();
+    peak.type = 'peaking';
+
+    const compressor = context.createDynamicsCompressor();
+    compressor.threshold.value = -5;
+    compressor.knee.value = 6;
+    compressor.ratio.value = 8;
+    compressor.attack.value = 0.004;
+    compressor.release.value = 0.12;
+
+    let prev = inputNode;
+    for (let i = 0; i < 4; i++) {
+      prev.connect(hpfStages[i]);
+      prev = hpfStages[i];
+    }
+    prev.connect(peak);
+    prev = peak;
+    for (let i = 0; i < 4; i++) {
+      prev.connect(lpfStages[i]);
+      prev = lpfStages[i];
+    }
+    prev.connect(compressor);
+    compressor.connect(wetGain);
+    wetGain.connect(outputMixer);
+
+    inputNode.connect(dryGain);
+    dryGain.connect(outputMixer);
+
+    return { input: inputNode, output: outputMixer, hpfStages, lpfStages, peak, wetGain, dryGain };
+  }
+
+  function applyFilterParams(chain) {
+    if (!chain) return;
+    let lowF = Number(lowCutSlider.value);
+    let highF = Number(highCutSlider.value);
+    if (highF <= lowF) highF = lowF + 2;
+
+    const stages = Number(slopeSlider.value);
+    const boostDb = Number(boostSlider.value);
+    const mixPct = Number(mixSlider.value) / 100;
+
+    const centerFreq = Math.sqrt(lowF * highF);
+    const bandwidth = Math.max(2, highF - lowF);
+    const qVal = Math.min(8, Math.max(1.2, centerFreq / bandwidth));
+
+    for (let i = 0; i < 4; i++) {
+      if (i < stages && currentMode !== 'bypass') {
+        chain.hpfStages[i].frequency.value = lowF;
+        chain.lpfStages[i].frequency.value = highF;
+      } else {
+        chain.hpfStages[i].frequency.value = 10;
+        chain.lpfStages[i].frequency.value = 20000;
+      }
+    }
+
+    chain.peak.frequency.value = centerFreq;
+    chain.peak.Q.value = qVal;
+    chain.peak.gain.value = currentMode === 'bypass' ? 0 : boostDb;
+
+    if (currentMode === 'bypass') {
+      chain.wetGain.gain.value = 0;
+      chain.dryGain.gain.value = 1;
+    } else {
+      chain.wetGain.gain.value = mixPct;
+      chain.dryGain.gain.value = 1 - mixPct;
+    }
+  }
+
+  const SLOPE_NAMES = {
+    1: "12 дБ/окт (Мягкий)",
+    2: "24 дБ/окт (Средний)",
+    3: "36 дБ/окт (Жёсткий)",
+    4: "48 дБ/окт (Кирпичная стена)"
+  };
+
+  function updateUIValues(changedEl) {
+    let lowF = Number(lowCutSlider.value);
+    let highF = Number(highCutSlider.value);
+
+    if (changedEl === lowCutSlider && lowF >= highF - 1) {
+      highF = Math.min(160, lowF + 2);
+      highCutSlider.value = highF;
+    } else if (changedEl === highCutSlider && highF <= lowF + 1) {
+      lowF = Math.max(15, highF - 2);
+      lowCutSlider.value = lowF;
+    }
+
+    lowCutVal.textContent = `${lowF} Гц`;
+    highCutVal.textContent = `${highF} Гц`;
+    bandRangeText.textContent = currentMode === 'bypass' ? 'Весь спектр (Оригинал)' : `${lowF} Гц — ${highF} Гц`;
+    slopeVal.textContent = SLOPE_NAMES[slopeSlider.value];
+    boostVal.textContent = `+${boostSlider.value} дБ`;
+    mixVal.textContent = mixSlider.value == 100 ? "100% Только бас" : `${mixSlider.value}% Бас / ${100 - mixSlider.value}% Ориг`;
+
+    tagOffsetVal.textContent = `${Number(tagOffsetSlider.value).toFixed(1)} сек`;
+    duckVal.textContent = `${duckSlider.value}%`;
+    tagEchoVal.textContent = `${tagEchoSlider.value}%`;
+    tagVolVal.textContent = `${tagVolSlider.value}%`;
+
+    liveTagGainNodes.forEach(g => {
+      try { g.gain.value = Number(tagVolSlider.value) / 100; } catch (e) {}
+    });
+
+    applyFilterParams(filterChain);
+  }
+
+  document.getElementById('presets').addEventListener('click', (e) => {
+    const btn = e.target.closest('.preset-btn');
+    if (!btn) return;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentMode = btn.dataset.mode;
+
+    const p = PRESETS[currentMode];
+    lowCutSlider.value = p.low;
+    highCutSlider.value = p.high;
+    slopeSlider.value = p.slope;
+    boostSlider.value = p.boost;
+    mixSlider.value = p.mix;
+    updateUIValues();
+  });
+
+  [lowCutSlider, highCutSlider, slopeSlider, boostSlider, mixSlider, tagOffsetSlider, duckSlider, tagEchoSlider, tagVolSlider].forEach(sl => {
+    sl.addEventListener('input', () => updateUIValues(sl));
+  });
+
+  function formatTime(sec) {
+    if (!isFinite(sec) || sec < 0) return "0:00";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${s < 10 ? '0' : ''}${s}`;
+  }
+
+  async function playAudio(offset = 0) {
+    if (!audioBuffer) return;
+    ensureAudioCtx();
+    stopSourceOnly();
+
+    if (!customTagBuffer && !fallbackTagBuffer) {
+      fallbackTagBuffer = await buildFallbackTagBuffer(audioCtx.sampleRate);
+    }
+    const activeTag = customTagBuffer || fallbackTagBuffer;
+
+    sourceNode = audioCtx.createBufferSource();
+    sourceNode.buffer = audioBuffer;
+
+    filterChain = createFilterChain(audioCtx);
+    applyFilterParams(filterChain);
+
+    const trackDuckGain = audioCtx.createGain();
+    trackDuckGain.gain.value = 1.0;
+
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 512;
+
+    sourceNode.connect(filterChain.input);
+    filterChain.output.connect(trackDuckGain);
+    trackDuckGain.connect(analyser);
+    analyser.connect(audioCtx.destination);
+
+    startTime = audioCtx.currentTime - offset;
+    sourceNode.start(0, offset);
+
+    const positions = getActiveTagPositions(audioBuffer.duration, activeTag.duration);
+    positions.forEach(posSec => {
+      if (posSec >= offset) {
+        const delayFromNow = posSec - offset;
+        const tagNode = scheduleVoiceTag(
+          audioCtx,
+          activeTag,
+          audioCtx.currentTime + delayFromNow,
+          analyser,
+          trackDuckGain,
+          liveTagGainNodes
+        );
+        scheduledTagNodes.push(tagNode);
+      }
+    });
+
+    isPlaying = true;
+    playBtn.textContent = "⏸ Пауза";
+
+    sourceNode.onended = () => {
+      if (isPlaying && (audioCtx.currentTime - startTime) >= audioBuffer.duration - 0.15) {
+        stopAudio();
+      }
+    };
+  }
+
+  function stopSourceOnly() {
+    if (sourceNode) {
+      try { sourceNode.stop(); } catch (e) {}
+      sourceNode.disconnect();
+      sourceNode = null;
+    }
+    scheduledTagNodes.forEach(n => {
+      try { n.stop(); } catch (e) {}
+      try { n.disconnect(); } catch (e) {}
+    });
+    scheduledTagNodes = [];
+    liveTagGainNodes = [];
+  }
+
+  function stopAudio() {
+    stopSourceOnly();
+    isPlaying = false;
+    pauseOffset = 0;
+    seekBar.value = 0;
+    curTimeEl.textContent = "0:00";
+    playBtn.textContent = "▶ Слушать с тегом";
+  }
+
+  playBtn.addEventListener('click', () => {
+    if (!audioBuffer) return;
+    if (isPlaying) {
+      pauseOffset = audioCtx.currentTime - startTime;
+      stopSourceOnly();
+      isPlaying = false;
+      playBtn.textContent = "▶ Слушать с тегом";
+    } else {
+      playAudio(pauseOffset);
+    }
+  });
+
+  seekBar.addEventListener('input', () => {
+    if (!audioBuffer) return;
+    pauseOffset = Number(seekBar.value);
+    curTimeEl.textContent = formatTime(pauseOffset);
+    if (isPlaying) playAudio(pauseOffset);
+  });
+
+  function drawVisualizer() {
+    requestAnimationFrame(drawVisualizer);
+    const w = canvas.width = canvas.clientWidth * window.devicePixelRatio;
+    const h = canvas.height = canvas.clientHeight * window.devicePixelRatio;
+    ctx2d.clearRect(0, 0, w, h);
+
+    if (isPlaying && audioBuffer) {
+      const elapsed = audioCtx.currentTime - startTime;
+      if (elapsed <= audioBuffer.duration) {
+        seekBar.value = elapsed;
+        curTimeEl.textContent = formatTime(elapsed);
+      }
+    }
+
+    if (!analyser || !isPlaying) {
+      ctx2d.strokeStyle = "rgba(0, 240, 255, 0.25)";
+      ctx2d.lineWidth = 2;
+      ctx2d.beginPath();
+      ctx2d.moveTo(0, h / 2);
+      ctx2d.lineTo(w, h / 2);
+      ctx2d.stroke();
+      return;
+    }
+
+    const dataArray = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteFrequencyData(dataArray);
+
+    const bars = 28;
+    const barW = (w / bars) - 3;
+    for (let i = 0; i < bars; i++) {
+      const val = dataArray[i] / 255;
+      const barH = val * h * 0.92;
+      const grad = ctx2d.createLinearGradient(0, h, 0, h - barH);
+      grad.addColorStop(0, "#00f0ff");
+      grad.addColorStop(1, "#ff006a");
+      ctx2d.fillStyle = grad;
+      ctx2d.fillRect(i * (barW + 3), h - barH, barW, barH);
+    }
+  }
+  drawVisualizer();
+
+  // Асинхронное кодирование AudioBuffer в MP3 через lamejs без зависания интерфейса
+  async function encodeAudioBufferToMp3(renderedBuffer, kbps, onProgress) {
+    if (typeof lamejs === 'undefined') {
+      throw new Error("Кодер MP3 (lamejs) не загрузился — проверь интернет при открытии страницы");
+    }
+
+    const numChannels = renderedBuffer.numberOfChannels;
+    const sampleRate = renderedBuffer.sampleRate;
+    const mp3encoder = new lamejs.Mp3Encoder(numChannels, sampleRate, kbps);
+
+    const leftF32 = renderedBuffer.getChannelData(0);
+    const rightF32 = numChannels > 1 ? renderedBuffer.getChannelData(1) : leftF32;
+    const totalSamples = leftF32.length;
+
+    const leftI16 = new Int16Array(totalSamples);
+    const rightI16 = new Int16Array(totalSamples);
+
+    for (let i = 0; i < totalSamples; i++) {
+      let l = Math.max(-1, Math.min(1, leftF32[i]));
+      leftI16[i] = l < 0 ? l * 0x8000 : l * 0x7FFF;
+      if (numChannels > 1) {
+        let r = Math.max(-1, Math.min(1, rightF32[i]));
+        rightI16[i] = r < 0 ? r * 0x8000 : r * 0x7FFF;
+      }
+    }
+
+    const mp3Data = [];
+    const blockSize = 1152 * 40; // ~1 сек аудио за один шаг
+
+    for (let i = 0; i < totalSamples; i += blockSize) {
+      const leftChunk = leftI16.subarray(i, i + blockSize);
+      let mp3buf;
+      if (numChannels === 1) {
+        mp3buf = mp3encoder.encodeBuffer(leftChunk);
+      } else {
+        const rightChunk = rightI16.subarray(i, i + blockSize);
+        mp3buf = mp3encoder.encodeBuffer(leftChunk, rightChunk);
+      }
+      if (mp3buf.length > 0) {
+        mp3Data.push(mp3buf);
+      }
+      if (onProgress) {
+        onProgress(Math.min(100, Math.round((i / totalSamples) * 100)));
+      }
+      // Отдаём управление браузеру, чтобы прогресс-бар плавно двигался
+      await new Promise(r => setTimeout(r, 0));
+    }
+
+    const endBuf = mp3encoder.flush();
+    if (endBuf.length > 0) {
+      mp3Data.push(endBuf);
+    }
+    if (onProgress) onProgress(100);
+
+    return new Blob(mp3Data, { type: 'audio/mp3' });
+  }
+
+  // Запасной WAV на случай работы полностью офлайн без сети
+  function audioBufferToWav(buffer) {
+    const numChannels = buffer.numberOfChannels;
+    const sampleRate = buffer.sampleRate;
+    const samples = buffer.length;
+    const blockAlign = numChannels * 2;
+    const byteRate = sampleRate * blockAlign;
+    const dataSize = samples * blockAlign;
+    const arrayBuffer = new ArrayBuffer(44 + dataSize);
+    const view = new DataView(arrayBuffer);
+
+    const writeString = (off, str) => {
+      for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+    };
+    writeString(0, 'RIFF');
+    view.setUint32(4, 36 + dataSize, true);
+    writeString(8, 'WAVE');
+    writeString(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, numChannels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, byteRate, true);
+    view.setUint16(32, blockAlign, true);
+    view.setUint16(34, 16, true);
+    writeString(36, 'data');
+    view.setUint32(40, dataSize, true);
+
+    const channels = [];
+    for (let c = 0; c < numChannels; c++) channels.push(buffer.getChannelData(c));
+    let offset = 44;
+    for (let i = 0; i < samples; i++) {
+      for (let c = 0; c < numChannels; c++) {
+        let s = Math.max(-1, Math.min(1, channels[c][i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+        offset += 2;
+      }
+    }
+    return new Blob([arrayBuffer], { type: 'audio/wav' });
+  }
+
+  renderBtn.addEventListener('click', async () => {
+    if (!audioBuffer) return;
+    renderBtn.disabled = true;
+    encodeBarOuter.style.display = 'block';
+    encodeBarInner.style.width = '5%';
+    statusText.textContent = "⏳ Шаг 1/2: Сведение басса и наложение войс-тега...";
+
+    try {
+      const targetSr = Math.min(44100, audioBuffer.sampleRate);
+      const activeTag = customTagBuffer || await buildFallbackTagBuffer(targetSr);
+      const totalSamples = Math.ceil(audioBuffer.duration * targetSr);
+      const offCtx = new OfflineAudioContext(2, totalSamples, targetSr);
+
+      const trackSrc = offCtx.createBufferSource();
+      trackSrc.buffer = audioBuffer;
+      const chain = createFilterChain(offCtx);
+      applyFilterParams(chain);
+
+      const trackDuckGain = offCtx.createGain();
+      trackDuckGain.gain.value = 1.0;
+
+      trackSrc.connect(chain.input);
+      chain.output.connect(trackDuckGain);
+      trackDuckGain.connect(offCtx.destination);
+      trackSrc.start(0);
+
+      const positions = getActiveTagPositions(audioBuffer.duration, activeTag.duration);
+      positions.forEach(posSec => {
+        scheduleVoiceTag(offCtx, activeTag, posSec, offCtx.destination, trackDuckGain, null);
+      });
+
+      const renderedBuffer = await offCtx.startRendering();
+
+      let outBlob;
+      let ext = "mp3";
+
+      if (typeof lamejs !== 'undefined') {
+        statusText.textContent = `⏳ Шаг 2/2: Кодирование в MP3 (${mp3Bitrate} kbps)...`;
+        outBlob = await encodeAudioBufferToMp3(renderedBuffer, mp3Bitrate, (pct) => {
+          encodeBarInner.style.width = `${pct}%`;
+          statusText.textContent = `⏳ Кодирование MP3: ${pct}%...`;
+        });
+      } else {
+        // Офлайн-фолбэк, если нет доступа к CDN
+        outBlob = audioBufferToWav(renderedBuffer);
+        ext = "wav";
+      }
+
+      const sizeMb = (outBlob.size / (1024 * 1024)).toFixed(1);
+      const url = URL.createObjectURL(outBlob);
+
+      const bandLabel = currentMode === 'bypass' ? 'orig' : `${lowCutSlider.value}-${highCutSlider.value}Hz`;
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${rawFileName}_${bandLabel}_by_hackers.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+      statusText.textContent = `✅ Готово! Скачан ${ext.toUpperCase()} (${sizeMb} МБ).`;
+    } catch (err) {
+      statusText.textContent = "Ошибка рендера: " + err.message;
+    } finally {
+      renderBtn.disabled = false;
+      setTimeout(() => {
+        encodeBarOuter.style.display = 'none';
+        encodeBarInner.style.width = '0%';
+      }, 2500);
+    }
+  });
+})();
+</script>
+</body>
+</html>
